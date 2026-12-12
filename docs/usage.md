@@ -10,21 +10,33 @@
 git clone https://github.com/huangluzhi/mp-e2e.git
 Set-Location mp-e2e
 npm.cmd ci --ignore-scripts
-node src/cli.js validate examples/form.json --config examples/before-submit.config.json
+
+$suite = 'examples/form.json'
+$config = 'examples/before-submit.config.json'
+$check = node src/cli.js validate $suite --config $config |
+  ConvertFrom-Json
+$check.status
+$check.plan | Select-Object total, selected, throughStep
 ```
 
-预期返回 `status: "validated"`，计划中的 `throughStep` 为 7，`selected` 为 6。配置在第 8 步前停止，第 7 步截图也按配置跳过。离线校验无需打开开发者工具。
+预期输出为 `validated`，共 12 步，执行上限 `throughStep` 为 7，选中步数 `selected` 为 6。配置在第 8 步前停止，第 7 步截图也按配置跳过。离线校验无需打开开发者工具。
 
 ### 启动模拟器
 
 登录微信开发者工具，在「设置 → 安全设置」开启服务端口，准备一个有权使用的 AppID。基础检查会复制一份内置小程序，运行 15 步，覆盖点击、输入、滚动、导航和截图。
 
 ```powershell
-$env:WECHAT_DEVTOOLS_CLI = Read-Host '微信开发者工具 cli.bat 的完整路径'
+$env:WECHAT_DEVTOOLS_CLI = Read-Host 'cli.bat 完整路径'
 $appid = Read-Host '示例项目使用的 AppID'
-$sample = node src/cli.js smoke --appid $appid | ConvertFrom-Json
-if ($sample.status -ne 'passed') { throw $sample.error.message }
-$sessionArgs = @('--project', $sample.project, '--port', $sample.port)
+$sample = node src/cli.js smoke --appid $appid |
+  ConvertFrom-Json
+if ($sample.status -ne 'passed') {
+  throw $sample.error.message
+}
+$sessionArgs = @(
+  '--project', $sample.project,
+  '--port', $sample.port
+)
 Invoke-Item -LiteralPath $sample.htmlPath
 ```
 
@@ -35,14 +47,18 @@ Invoke-Item -LiteralPath $sample.htmlPath
 使用[提交前停止配置](../examples/before-submit.config.json)运行表单用例。第 4 步会点击提交按钮，检查空表单的「请填写内容」提示。填入并读回内容后，执行到第 8 步前停止，不会新增记录。
 
 ```powershell
-$preview = node src/cli.js run examples/form.json @sessionArgs --config examples/before-submit.config.json | ConvertFrom-Json
-$preview | Select-Object status, complete, throughStep, htmlPath
+$suite = 'examples/form.json'
+$config = 'examples/before-submit.config.json'
+$preview = node src/cli.js run $suite @sessionArgs --config $config |
+  ConvertFrom-Json
+$preview | Select-Object status, complete, htmlPath
 ```
 
 预期返回 `partial`、`complete: false`，不保存报告或截图。`stopBefore` 只控制当前批次。需要完整验收时，可以单独发起完整运行。
 
 ```powershell
-$full = node src/cli.js run examples/form.json @sessionArgs | ConvertFrom-Json
+$full = node src/cli.js run examples/form.json @sessionArgs |
+  ConvertFrom-Json
 if ($full.status -ne 'passed') { throw $full.error.message }
 Invoke-Item -LiteralPath $full.htmlPath
 ```
@@ -55,9 +71,12 @@ Invoke-Item -LiteralPath $full.htmlPath
 
 ```powershell
 $project = Read-Host '含 project.config.json 的目录'
-$session = node src/cli.js start --project $project | ConvertFrom-Json
+$session = node src/cli.js start --project $project |
+  ConvertFrom-Json
 if (-not $session.ok) { throw $session.error.message }
-node src/cli.js run examples/inspect.json --port $session.port --config examples/observe.config.json
+node src/cli.js run examples/inspect.json `
+  --port $session.port `
+  --config examples/observe.config.json
 ```
 
 要把 CLI 加入 PATH，可按[开发与贡献](../CONTRIBUTING.md#在其他目录使用)安装。随后可以用 `mp-e2e.cmd` 替换这些示例里的 `node src/cli.js`。
@@ -69,11 +88,15 @@ node src/cli.js run examples/inspect.json --port $session.port --config examples
 ### 1. 先找到元素
 
 ```powershell
-$sessionArgs = @('--project', $sample.project, '--port', $sample.port)
+$sessionArgs = @(
+  '--project', $sample.project,
+  '--port', $sample.port
+)
 node src/cli.js navigate @sessionArgs --url /pages/home/index
 node src/cli.js route --port $sample.port
 node src/cli.js ui-tree --port $sample.port --limit 20
-node src/cli.js query --port $sample.port --selector button --match-text '打开详情'
+node src/cli.js query --port $sample.port `
+  --selector button --match-text '打开详情'
 ```
 
 `ui-tree` 给出常用标签的概览，默认最多 60 项。`query` 适合进一步定位，在 `groups` 中查看 `count`、候选元素的 `locator` 和 `nextOffset`。对于长列表，传 `--offset 60 --limit 10` 可从第 61 项开始查。需要查看输入值时显式传 `--include-value`，需要属性时传 `--attributes disabled,id`。
@@ -83,7 +106,10 @@ node src/cli.js query --port $sample.port --selector button --match-text '打开
 ### 2. 做一次操作并读回
 
 ```powershell
-$action = node src/cli.js tap @sessionArgs --selector '#details' --expect-route '/pages/detail/index?from=home' | ConvertFrom-Json
+$action = node src/cli.js tap @sessionArgs `
+  --selector '#details' `
+  --expect-route '/pages/detail/index?from=home' |
+  ConvertFrom-Json
 $action | Select-Object ok, before, after, error, next
 $action.step | ConvertTo-Json -Depth 8
 node src/cli.js query --port $sample.port --selector '#source'
@@ -179,10 +205,14 @@ Agent 可以把探索命令返回的 `step` 放入用例，补上初始状态、
 命令行可以收紧文件里的模式和步数上限，不能放宽上限或替换既有停止标签。两份操作列表取交集。输出和连接设置可在命令行覆盖。单步命令没有批次步号，仍受模式、允许操作和截图设置限制。单步 `navigate` 和 `scroll` 的 `--mode` 选择操作方式。要让 Agent 在提交前停止，请同时约定它不要另发单步提交命令。
 
 ```powershell
-node src/cli.js validate examples/fixture.json --config examples/quick.config.json
-node src/cli.js validate examples/form.json --stop-before '提交表单' --report none
-node src/cli.js run examples/form.json @sessionArgs --through-step 6 --report none --screenshots none
-node src/cli.js run examples/form.json @sessionArgs --report html --screenshots failure --diagnostics failure
+node src/cli.js validate examples/fixture.json `
+  --config examples/quick.config.json
+node src/cli.js validate examples/form.json `
+  --stop-before '提交表单' --report none
+node src/cli.js run examples/form.json @sessionArgs `
+  --through-step 6 --report none --screenshots none
+node src/cli.js run examples/form.json @sessionArgs `
+  --report html --screenshots failure --diagnostics failure
 ```
 
 最后一条命令会执行完整示例，成功时仅生成 HTML。正式运行前用相同的配置和限制参数执行 `validate`，查看 `plan.steps` 的步骤编号和跳过原因。

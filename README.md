@@ -28,10 +28,16 @@
 git clone https://github.com/huangluzhi/mp-e2e.git
 Set-Location mp-e2e
 npm.cmd ci --ignore-scripts
-node src/cli.js validate examples/form.json --config examples/before-submit.config.json
+
+$suite = 'examples/form.json'
+$config = 'examples/before-submit.config.json'
+$check = node src/cli.js validate $suite --config $config |
+  ConvertFrom-Json
+$check.status
+$check.plan | Select-Object total, selected, throughStep
 ```
 
-看到 `validated` 就说明用例和配置通过校验。[这份配置](examples/before-submit.config.json) 只选中 6 步。它保留空表单校验，跳过第 7 步截图，在第 8 步提交有效内容前停下。
+看到 `validated` 就说明校验通过，模拟器还没执行任何操作。用例共 12 步，[这份配置](examples/before-submit.config.json)选中 6 步。它保留空表单校验，跳过第 7 步截图，在第 8 步提交有效内容前停下。
 
 接下来[打开模拟器跑一次](docs/usage.md#启动模拟器)，比较[提前停止和完整提交](docs/usage.md#试跑表单)的结果。只有 `passed` 且 `complete: true` 才表示整条用例通过。
 
