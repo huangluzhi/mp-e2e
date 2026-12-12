@@ -1,10 +1,70 @@
 # 使用指南
 
-从 [README 的基础检查](../README.md#在模拟器中跑通) 开始。以下命令在仓库根目录执行，沿用 PowerShell 里的 `$sample` 和 `WECHAT_DEVTOOLS_CLI`。如果已经通过 `npm link` 安装，可以把 `node src/cli.js` 换成 `mp-e2e.cmd`。
+先用内置小程序跑通一次，再运行自己的项目。以下命令使用 PowerShell，在仓库根目录执行。
+
+## 首次运行
+
+使用 Windows、Git、Node.js 22 或更高版本和 npm。先从源码安装，并离线检查表单用例的执行计划。
+
+```powershell
+git clone https://github.com/huangluzhi/mp-e2e.git
+Set-Location mp-e2e
+npm.cmd ci --ignore-scripts
+node src/cli.js validate examples/form.json --config examples/before-submit.config.json
+```
+
+预期返回 `status: "validated"`，计划中的 `throughStep` 为 7，`selected` 为 6。配置在第 8 步前停止，第 7 步截图也按配置跳过。离线校验无需打开开发者工具。
+
+### 启动模拟器
+
+登录微信开发者工具，在「设置 → 安全设置」开启服务端口，准备一个有权使用的 AppID。基础检查会复制一份内置小程序，运行 15 步，覆盖点击、输入、滚动、导航和截图。
+
+```powershell
+$env:WECHAT_DEVTOOLS_CLI = Read-Host '微信开发者工具 cli.bat 的完整路径'
+$appid = Read-Host '示例项目使用的 AppID'
+$sample = node src/cli.js smoke --appid $appid | ConvertFrom-Json
+if ($sample.status -ne 'passed') { throw $sample.error.message }
+$sessionArgs = @('--project', $sample.project, '--port', $sample.port)
+Invoke-Item -LiteralPath $sample.htmlPath
+```
+
+保持模拟器窗口和当前 PowerShell 会话打开。随后用 `@sessionArgs` 复用项目目录和实际端口。首次接管时如果返回 `IDE_AUTH_PENDING`，在开发者工具中授权 `mp-e2e` 后重试。当前安装无法接管时，可以将 `$sessionArgs` 改为 `@('--project', $sample.project)`，按目录启动下一批。查看[连接方式](#选择连接方式)。
+
+## 试跑表单
+
+使用[提交前停止配置](../examples/before-submit.config.json)运行表单用例。第 4 步会点击提交按钮，检查空表单的「请填写内容」提示。填入并读回内容后，执行到第 8 步前停止，不会新增记录。
+
+```powershell
+$preview = node src/cli.js run examples/form.json @sessionArgs --config examples/before-submit.config.json | ConvertFrom-Json
+$preview | Select-Object status, complete, throughStep, htmlPath
+```
+
+预期返回 `partial`、`complete: false`，不保存报告或截图。`stopBefore` 只控制当前批次。需要完整验收时，可以单独发起完整运行。
+
+```powershell
+$full = node src/cli.js run examples/form.json @sessionArgs | ConvertFrom-Json
+if ($full.status -ne 'passed') { throw $full.error.message }
+Invoke-Item -LiteralPath $full.htmlPath
+```
+
+完整用例会核对提交后恰好一条记录，清理后为零。数据存在内置小程序当前页面的内存里。报告中可展开步骤查看断言和读回值，也可以点击截图放大。
+
+## 接入自己的项目
+
+如果从这里开始，请先按[首次运行](#首次运行)安装依赖并设置 `WECHAT_DEVTOOLS_CLI`，可以跳过内置小程序。将自己的小程序构建到微信开发者工具可以打开的目录。选择含 `project.config.json` 的目录，启动后用实际端口观察路由、控件和页面结构。
+
+```powershell
+$project = Read-Host '含 project.config.json 的目录'
+$session = node src/cli.js start --project $project | ConvertFrom-Json
+if (-not $session.ok) { throw $session.error.message }
+node src/cli.js run examples/inspect.json --port $session.port --config examples/observe.config.json
+```
+
+要把 CLI 加入 PATH，可按[开发与贡献](../CONTRIBUTING.md#在其他目录使用)安装。随后可以用 `mp-e2e.cmd` 替换这些示例里的 `node src/cli.js`。
 
 ## 从观察到回归
 
-目标是验证示例首页的「打开详情」按钮。成功需要同时满足两件事，跳到带 `from=home` 的详情路由，页面也确实显示了这个参数。
+回到「首次运行」启动的内置小程序，沿用该节的 `$sample`。这次要验证首页的「打开详情」按钮，检查它是否跳到带 `from=home` 的详情路由，以及详情页是否显示了这个参数。
 
 ### 1. 先找到元素
 
@@ -72,7 +132,7 @@ node src/cli.js run detail.json @sessionArgs --report html
 
 让 Agent 读取 [Skill](../skills/mp-e2e/SKILL.md)。如果要在其他目录调用，先按[安装说明](../CONTRIBUTING.md)将命令加入 PATH。给出项目目录、验收目标、配置路径和完成标准。下面是一条可以用在内置示例上的指令。
 
-> 在我刚启动的示例项目运行 examples/form.json，全程使用 examples/before-submit.config.json。先输出计划，核对停止位置。只验收到内容读回，不提交，不生成报告。返回实际步数、跳过原因和最后一次读回值。
+> 在刚启动的内置小程序上运行 examples/form.json，全程使用 examples/before-submit.config.json。先核对执行计划。允许验证空表单的提示，填入并读回内容后停在第 8 步之前，不创建记录，不生成报告。返回实际步数、跳过原因和最后一次读回值。
 
 Agent 可以把探索命令返回的 `step` 放入用例，补上初始状态、业务断言和清理步骤。含敏感值的结果可能已被遮盖，保存前应换成测试数据。只有从头完整复跑通过的用例才适合作为回归基线。
 

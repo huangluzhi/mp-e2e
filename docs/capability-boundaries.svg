@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 292" width="900" height="365" role="img" aria-labelledby="title desc">
+  <title id="title">小程序自动化验收的能力边界</title>
+  <desc id="desc">在模拟器中直接验证路由、控件和页面状态。可模拟指定请求、弹窗和授权回调。服务端保存和清理、真实登录、授权、真机表现和视觉效果需要另行核对。</desc>
+  <style>
+    text { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 20px; fill: #193537 }
+    .name { font-size: 23px; font-weight: 650 }
+    .note { font-size: 18px; fill: #476165 }
+    .symbol { stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <rect x="1" y="1" width="718" height="290" rx="18" stroke="#dce6e2" fill="#f6f9f8"/>
+  <path d="M24 98H696M24 194H696" stroke="#d3e0db"/>
+  <g transform="translate(24 50)">
+    <circle cx="24" r="24" fill="#d6f2e3"/>
+    <path class="symbol" stroke="#08664b" d="M13 0l7 7L35-8"/>
+    <text class="name" x="62" y="8" style="fill:#08664b">直接验证</text>
+    <text x="196" y="-5">路由、控件和页面数据</text>
+    <text x="196" y="25" class="note">填写后读回输入值，提交后列表多一条</text>
+  </g>
+  <g transform="translate(24 146)">
+    <circle cx="24" r="24" fill="#e0eafa"/>
+    <path class="symbol" stroke="#2c5694" d="M12-7h23l-5-5m5 5-5 5M36 7H13l5 5m-5-5 5-5"/>
+    <text class="name" x="62" y="8" style="fill:#2c5694">模拟回调</text>
+    <text x="196" y="-5">指定请求、弹窗和授权的返回结果</text>
+    <text x="196" y="25" class="note">模拟接口报错，检查重试按钮是否出现</text>
+  </g>
+  <g transform="translate(24 242)">
+    <circle cx="24" r="24" fill="#f9e9cc"/>
+    <path class="symbol" stroke="#8a500b" d="M22-11H12v22h22V2M24-1l12-12m-10 0h10v10"/>
+    <text class="name" x="62" y="8" style="fill:#854b0a">另行核对</text>
+    <text x="196" y="-5">服务端数据、真实登录与授权、真机表现</text>
+    <text x="196" y="25" class="note">查库确认仅保存一次，在设备上检查交互与视觉</text>
+  </g>
+</svg>

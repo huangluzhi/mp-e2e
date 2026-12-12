@@ -29,6 +29,8 @@
     "examples/miniapp",
     "skills/mp-e2e/SKILL.md",
     "docs/usage.md",
+    "docs/architecture.svg",
+    "docs/capability-boundaries.svg",
     "docs/report.png",
     "CONTRIBUTING.md",
     "npm-shrinkwrap.json"

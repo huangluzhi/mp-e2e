@@ -19,7 +19,7 @@ mp-e2e.cmd --version
 mp-e2e.cmd run --help
 ```
 
-`npm pack` 用于制作本地源码包。若使用压缩包，请先解压，在解出的 `package` 目录执行 `npm.cmd ci --ignore-scripts`，再运行 `npm.cmd link --ignore-scripts`。直接以其他项目的依赖安装压缩包时，npm 会忽略这里对自动化 SDK 的依赖版本覆盖，导致安装旧版传递依赖。更新依赖后请复查 `npm.cmd ls` 和 `npm.cmd audit --omit=dev`，并按 [README](README.md) 重跑模拟器用例。
+`npm pack` 用于制作本地源码包。若使用压缩包，请先解压，在解出的 `package` 目录执行 `npm.cmd ci --ignore-scripts`，再运行 `npm.cmd link --ignore-scripts`。直接以其他项目的依赖安装压缩包时，npm 会忽略这里对自动化 SDK 的依赖版本覆盖，导致安装旧版传递依赖。更新依赖后请复查 `npm.cmd ls` 和 `npm.cmd audit --omit=dev`，并按[使用指南](docs/usage.md#首次运行)重跑模拟器用例。
 
 ## 修改和验证
 

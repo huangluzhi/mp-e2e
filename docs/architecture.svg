@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 424" width="900" height="530" role="img" aria-labelledby="title desc">
+  <title id="title">mp-e2e 批量执行架构</title>
+  <desc id="desc">开发者或 Agent 提供 JSON 用例和配置。CLI 校验后生成计划，离线校验在这里结束。批量执行器通过开发者工具命令行启动或核对项目，通过自动化 SDK 操作模拟器并读回状态。结果输出到终端，可另存报告与截图。</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152e30; font-size: 19px }
+      .heading { font-size: 23px; font-weight: 650 }
+      .caption { fill: #476165; font-size: 18px }
+      .light { fill: #f5fffa }
+      .hint { fill: #b8e5d6; font-size: 18px }
+      .icon { fill: none; stroke: #0b7259; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+      .line { fill: none; stroke: #13745d; stroke-width: 2.5; marker-end: url(#arrow) }
+    </style>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto-start-reverse">
+      <path d="M0 0 6 3 0 6 1.5 3Z" fill="#13745d"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="718" height="422" rx="18" fill="#f5f8f7" stroke="#dce6e2"/>
+  <g transform="translate(34 22)">
+    <rect width="52" height="52" rx="13" fill="#d9f1e6"/>
+    <path class="icon" d="M13 18l9 8-9 8m13 0h12"/>
+    <text x="68" y="21" class="heading">开发者 / Agent</text>
+    <text x="68" y="47" class="caption">JSON 用例与执行配置</text>
+  </g>
+  <g transform="translate(411 22)">
+    <rect width="52" height="52" rx="13" fill="#d9f1e6"/>
+    <path class="icon" d="M15 11h15l8 8v22H15z M29 11v9h9 M21 27h11m-11 7h8"/>
+    <text x="68" y="21" class="heading">终端 JSON</text>
+    <text x="68" y="47" class="caption">可选报告与截图</text>
+  </g>
+  <path class="line" d="M141 79v29"/>
+  <path class="line" d="M575 111V82"/>
+  <rect x="20" y="112" width="680" height="144" rx="15" fill="#123e38"/>
+  <text x="42" y="146" class="heading light">mp-e2e CLI</text>
+  <text x="678" y="145" text-anchor="end" class="hint">批内复用同一条连接</text>
+  <g text-anchor="middle">
+    <rect x="38" y="162" width="192" height="78" rx="9" fill="#24544e"/>
+    <text x="134" y="193" class="heading light">校验与计划</text>
+    <text x="134" y="222" class="hint">检查用例 · 限定步骤</text>
+    <path d="M239 201h18m-7-7 7 7-7 7M463 201h18m-7-7 7 7-7 7" fill="none" stroke="#b8e5d6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="266" y="162" width="188" height="78" rx="9" fill="#c5f3db"/>
+    <text x="360" y="193" class="heading">批量执行器</text>
+    <text x="360" y="222">定位 · 操作 · 断言</text>
+    <rect x="490" y="162" width="192" height="78" rx="9" fill="#24544e"/>
+    <text x="586" y="193" class="heading light">汇总结果</text>
+    <text x="586" y="222" class="hint">读回值 · 耗时 · 错误</text>
+  </g>
+  <g class="line" marker-start="url(#arrow)">
+    <path d="M313 247v23q0 10-10 10H191q-10 0-10 10v18"/>
+    <path d="M407 247v23q0 10 10 10h112q10 0 10 10v18"/>
+  </g>
+  <rect x="20" y="313" width="680" height="92" rx="14" fill="#ffffff" stroke="#b5cfc5"/>
+  <path d="M360 332v54" stroke="#ccdbd5" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <text x="190" y="350" class="heading">微信开发者工具 CLI</text>
+    <text x="190" y="381" class="caption">按目录启动或核对项目</text>
+    <text x="530" y="350" class="heading">小程序模拟器</text>
+    <text x="530" y="381" class="caption">通过 SDK 操作并读回页面</text>
+  </g>
+</svg>
