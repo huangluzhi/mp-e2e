@@ -1,0 +1,1 @@
+<button class="fixture-inner" disabled="{{disabled || loading}}" bindtap="onTap"><slot /></button>

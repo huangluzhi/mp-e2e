@@ -1,0 +1,7 @@
+page { background: #f5f6f2; color: #172924; }
+.detail { padding: 36rpx; }
+text { display: block; }
+#title { font-size: 44rpx; font-weight: 700; }
+.caption { margin: 36rpx 0 12rpx; color: #51635d; font-size: 28rpx; }
+#source { padding: 28rpx; background: white; border: 1px solid #d4dfd9; border-radius: 18rpx; }
+navigator { margin-top: 40rpx; color: #14543e; font-weight: 600; }

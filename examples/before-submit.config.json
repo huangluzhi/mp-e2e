@@ -1,0 +1,7 @@
+{
+  "$schema": "../config.schema.json",
+  "mode": "run",
+  "stopBefore": "提交表单",
+  "report": "none",
+  "screenshots": "none"
+}

@@ -1,0 +1,63 @@
+page {
+  background: #f5f6f2;
+  color: #172924;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  padding: 32rpx;
+}
+
+.title {
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.description {
+  color: #51635d;
+  font-size: 28rpx;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  padding: 24rpx;
+  background: #fff;
+  border: 1px solid #d4dfd9;
+  border-radius: 18rpx;
+}
+
+.label {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+input {
+  padding: 12rpx 16rpx;
+  border: 1px solid #899c93;
+  border-radius: 10rpx;
+}
+
+#form-error {
+  color: #a62f25;
+  font-size: 26rpx;
+}
+
+.record-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+button {
+  margin: 0;
+}
+
+.record {
+  padding: 14rpx 16rpx;
+  background: #edf5ef;
+  border-radius: 10rpx;
+}

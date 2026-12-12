@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "mp-e2e configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "mode": { "enum": ["validate", "observe", "run"] },
+    "throughStep": { "type": "integer", "minimum": 1 },
+    "stopBefore": { "$ref": "#/$defs/text" },
+    "allowOps": { "type": "array", "uniqueItems": true, "items": {
+      "enum": ["route", "ui-tree", "query", "assert", "screenshot", "navigate", "back", "tap", "longpress", "input", "switch", "check", "slider", "swiper", "scroll", "swipe", "drag", "native", "mock-request", "mock-dialog"]
+    } },
+    "report": { "enum": ["none", "json", "html", "both"] },
+    "screenshots": { "enum": ["none", "steps", "failure", "all"] },
+    "diagnostics": { "enum": ["off", "failure", "always"] },
+    "project": { "$ref": "#/$defs/text" },
+    "devtools": { "$ref": "#/$defs/text" },
+    "client": { "$ref": "#/$defs/text" },
+    "outDir": { "$ref": "#/$defs/text" },
+    "port": { "$ref": "#/$defs/port" },
+    "idePort": { "$ref": "#/$defs/port" },
+    "timeoutMs": { "type": "integer", "minimum": 50, "maximum": 60000 },
+    "startupTimeoutMs": { "type": "integer", "minimum": 50, "maximum": 900000 }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 }
+  }
+}

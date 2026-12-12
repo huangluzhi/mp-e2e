@@ -1,0 +1,4 @@
+{
+  "navigationBarTitleText": "自动化控件示例",
+  "usingComponents": { "fixture-button": "/components/fixture-button/index" }
+}

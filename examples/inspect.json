@@ -1,0 +1,10 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "当前页面只读检查",
+  "steps": [
+    { "op": "route" },
+    { "op": "ui-tree", "limit": 12 },
+    { "op": "query", "target": { "selector": "button" }, "limit": 10, "attributes": ["disabled"] }
+  ]
+}

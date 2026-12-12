@@ -1,0 +1,25 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "小程序基础操作与页面跳转",
+  "steps": [
+    { "op": "navigate", "url": "/pages/home/index", "timeoutMs": 20000 },
+    { "op": "assert", "expect": { "kind": "text", "target": { "selector": "#title" }, "equals": "小程序测试示例" } },
+    { "op": "tap", "target": { "selector": "#change" }, "expect": { "kind": "data", "path": "count", "equals": 1 } },
+    { "op": "input", "target": { "selector": "#message" }, "value": "自动化输入" },
+    { "op": "assert", "expect": { "kind": "data", "path": "message", "equals": "自动化输入" } },
+    { "op": "screenshot", "label": "核对输入回显和计数 1", "name": "filled-form.png" },
+    { "op": "input", "target": { "selector": "#message" }, "value": "" },
+    { "op": "assert", "expect": { "kind": "data", "path": "message", "equals": "" } },
+    { "op": "scroll", "top": 420 },
+    { "op": "scroll", "top": 0 },
+    { "op": "tap", "label": "打开详情", "target": { "selector": "#details" }, "expect": { "kind": "route", "url": "/pages/detail/index?from=home" } },
+    { "op": "assert", "expect": { "kind": "all", "conditions": [
+      { "kind": "text", "target": { "selector": "#title" }, "equals": "详情页" },
+      { "kind": "text", "target": { "selector": "#source" }, "equals": "from = home" }
+    ] } },
+    { "op": "screenshot", "label": "核对详情页的来源参数", "name": "detail.png" },
+    { "op": "back" },
+    { "op": "assert", "expect": { "kind": "route", "url": "/pages/home/index" } }
+  ]
+}

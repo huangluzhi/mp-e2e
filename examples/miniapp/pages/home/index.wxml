@@ -1,0 +1,19 @@
+<view class="panel">
+  <text id="title">小程序测试示例</text>
+  <text class="description">输入内容、点击计数，再打开详情验证页面跳转。</text>
+  <view class="card">
+    <text class="label">输入内容</text>
+    <input id="message" value="{{message}}" bindinput="inputMessage" placeholder="输入测试文字" />
+    <text id="echo">当前内容：{{message}}</text>
+  </view>
+  <view class="card counter">
+    <view>
+      <text class="label">点击次数</text>
+      <text id="count">{{count}}</text>
+    </view>
+    <button id="change" size="mini" bindtap="increment">增加计数</button>
+  </view>
+  <button id="details" type="primary" bindtap="openDetails">打开详情</button>
+</view>
+<view class="spacer"></view>
+<text id="bottom">页面底部</text>

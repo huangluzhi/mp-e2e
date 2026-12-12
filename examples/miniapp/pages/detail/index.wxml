@@ -1,0 +1,6 @@
+<view class="detail">
+  <text id="title">详情页</text>
+  <text class="caption">路由参数</text>
+  <text id="source">from = {{from}}</text>
+  <navigator open-type="navigateBack">返回上一页</navigator>
+</view>

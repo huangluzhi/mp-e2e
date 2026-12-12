@@ -1,0 +1,224 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "mp-e2e v1 suite",
+  "type": "object",
+  "required": ["version", "name", "steps"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "name": { "$ref": "#/$defs/nonempty" },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "nonempty": { "type": "string", "minLength": 1 },
+    "timeout": { "type": "integer", "minimum": 50, "maximum": 60000 },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "url": { "type": "string", "pattern": "^/?[^/?#\\s]+(?:/[^/?#\\s]+)*(?:\\?[^#\\s]*)?$" },
+    "target": {
+      "type": "object",
+      "required": ["selector"],
+      "properties": {
+        "selector": { "$ref": "#/$defs/nonempty" },
+        "text": { "type": "string" },
+        "scope": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/nonempty" } }
+      },
+      "additionalProperties": false
+    },
+    "point": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["kind", "url"], "additionalProperties": false,
+          "properties": { "kind": { "const": "route" }, "url": { "$ref": "#/$defs/url" }, "exactQuery": { "type": "boolean" } }
+        },
+        {
+          "type": "object", "required": ["kind", "target", "equals"], "additionalProperties": false,
+          "properties": { "kind": { "const": "exists" }, "target": { "$ref": "#/$defs/target" }, "equals": { "type": "boolean" } }
+        },
+        {
+          "type": "object", "required": ["kind", "target", "equals"], "additionalProperties": false,
+          "properties": { "kind": { "enum": ["text", "value"] }, "target": { "$ref": "#/$defs/target" }, "equals": { "type": "string" } }
+        },
+        {
+          "type": "object", "required": ["kind", "path", "equals"], "additionalProperties": false,
+          "properties": { "kind": { "const": "data" }, "path": { "$ref": "#/$defs/nonempty" }, "equals": {} }
+        },
+        {
+          "type": "object", "required": ["kind", "target", "equals"], "additionalProperties": false,
+          "properties": { "kind": { "const": "count" }, "target": { "$ref": "#/$defs/target" }, "equals": { "type": "integer", "minimum": 0 } }
+        },
+        {
+          "type": "object", "required": ["kind", "target", "name", "equals"], "additionalProperties": false,
+          "properties": { "kind": { "enum": ["attribute", "property"] }, "target": { "$ref": "#/$defs/target" }, "name": { "$ref": "#/$defs/nonempty" }, "equals": {} }
+        },
+        {
+          "type": "object", "required": ["kind", "target", "equals"], "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "visible" }, "target": { "$ref": "#/$defs/target" },
+            "within": { "$ref": "#/$defs/target" }, "equals": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object", "required": ["kind", "conditions"], "additionalProperties": false,
+          "properties": { "kind": { "const": "all" }, "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } } }
+        }
+      ]
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["op", "action"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "mock-dialog" },
+            "action": { "enum": ["confirmModal", "cancelModal", "authorizeAllow", "authorizeCancel"] },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "url", "data"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "mock-request" },
+            "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+            "method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] },
+            "statusCode": { "type": "integer", "minimum": 100, "maximum": 599 },
+            "delayMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+            "data": {},
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "url"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "navigate" }, "url": { "$ref": "#/$defs/url" },
+            "mode": { "enum": ["reLaunch", "navigateTo", "redirectTo", "switchTab"] }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          },
+          "if": { "properties": { "mode": { "const": "switchTab" } }, "required": ["mode"] },
+          "then": { "properties": { "url": { "type": "string", "pattern": "^[^?]+$" } } }
+        },
+        {
+          "type": "object", "required": ["op"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "back" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "target", "expect"], "additionalProperties": false,
+          "properties": {
+            "op": { "enum": ["tap", "longpress"] }, "target": { "$ref": "#/$defs/target" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "target", "value"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "input" }, "target": { "$ref": "#/$defs/target" }, "value": { "type": "string" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "target", "checked"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "switch" }, "target": { "$ref": "#/$defs/target" }, "checked": { "type": "boolean" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "target", "checked", "expect"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "check" }, "target": { "$ref": "#/$defs/target" }, "via": { "$ref": "#/$defs/target" },
+            "checked": { "type": "boolean" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "target", "value"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "slider" }, "target": { "$ref": "#/$defs/target" }, "value": { "type": "number" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "target", "index", "expect"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "swiper" }, "target": { "$ref": "#/$defs/target" }, "index": { "type": "integer", "minimum": 0 },
+            "expect": { "$ref": "#/$defs/condition" }, "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "scroll" }, "target": { "$ref": "#/$defs/target" },
+            "top": { "type": "number", "minimum": 0 }, "left": { "type": "number", "minimum": 0 },
+            "mode": { "enum": ["movement", "position"] }, "tolerance": { "type": "number", "minimum": 0 },
+            "expect": { "$ref": "#/$defs/condition" }, "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          },
+          "if": { "required": ["target"] },
+          "then": { "anyOf": [{ "required": ["top"] }, { "required": ["left"] }] },
+          "else": { "required": ["top"], "not": { "required": ["left"] } }
+        },
+        {
+          "type": "object", "required": ["op", "target", "from", "to", "expect"], "additionalProperties": false,
+          "properties": {
+            "op": { "enum": ["swipe", "drag"] }, "target": { "$ref": "#/$defs/target" },
+            "from": { "$ref": "#/$defs/point" }, "to": { "$ref": "#/$defs/point" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "action", "expect"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "native" }, "action": { "enum": ["confirmModal", "cancelModal", "authorizeAllow", "authorizeCancel", "switchTab"] },
+            "url": { "$ref": "#/$defs/url" }, "expect": { "$ref": "#/$defs/condition" }, "label": { "$ref": "#/$defs/nonempty" },
+            "timeoutMs": { "$ref": "#/$defs/timeout" }
+          },
+          "if": { "properties": { "action": { "const": "switchTab" } }, "required": ["action"] },
+          "then": { "required": ["url"], "properties": { "url": { "type": "string", "pattern": "^[^?]+$" } } },
+          "else": { "not": { "required": ["url"] } }
+        },
+        {
+          "type": "object", "required": ["op", "target"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "query" }, "target": { "$ref": "#/$defs/target" }, "offset": { "type": "integer", "minimum": 0 },
+            "limit": { "$ref": "#/$defs/limit" }, "attributes": { "type": "array", "items": { "$ref": "#/$defs/nonempty" }, "maxItems": 20, "uniqueItems": true },
+            "includeValue": { "type": "boolean" }, "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "route" }, "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "ui-tree" }, "limit": { "$ref": "#/$defs/limit" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op", "expect"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "assert" }, "expect": { "$ref": "#/$defs/condition" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        {
+          "type": "object", "required": ["op"], "additionalProperties": false,
+          "properties": {
+            "op": { "const": "screenshot" }, "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.png$" },
+            "label": { "$ref": "#/$defs/nonempty" }, "timeoutMs": { "$ref": "#/$defs/timeout" }
+          }
+        }
+      ]
+    }
+  }
+}

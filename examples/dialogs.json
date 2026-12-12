@@ -1,0 +1,12 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "模拟 wx.showModal 确认、取消后的业务分支",
+  "steps": [
+    { "op": "navigate", "url": "/pages/controls/index" },
+    { "op": "mock-dialog", "label": "模拟弹窗返回确认", "action": "confirmModal" },
+    { "op": "tap", "target": { "selector": "#modal" }, "expect": { "kind": "data", "path": "modal", "equals": "confirmed" } },
+    { "op": "mock-dialog", "label": "模拟弹窗返回取消", "action": "cancelModal" },
+    { "op": "tap", "target": { "selector": "#modal" }, "expect": { "kind": "data", "path": "modal", "equals": "cancelled" } }
+  ]
+}

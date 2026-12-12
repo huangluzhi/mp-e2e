@@ -1,0 +1,10 @@
+.controls { display: flex; flex-direction: column; gap: 16rpx; padding: 24rpx; }
+.controls > button, #field, #picker, #touch { border: 1px solid #454b66; }
+#field, #picker, #touch { padding: 16rpx; }
+.scroll { width: 230px; height: 100px; background: #eaf2ff; }
+.scroll-inner { width: 480px; height: 260px; }
+#scroll-marker { position: relative; left: 180px; top: 140px; }
+#swiper { height: 100px; background: #eef5e7; }
+.touch { height: 90px; }
+.rows { height: 85px; }
+.result-row { display: block; }

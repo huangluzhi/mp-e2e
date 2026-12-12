@@ -1,0 +1,16 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "开关、滑块、单选和多选",
+  "steps": [
+    {"op":"navigate","url":"/pages/controls/index","expect":{"kind":"text","target":{"selector":"#controls-title"},"equals":"自动化控件示例"},"timeoutMs":20000},
+    {"op":"switch","target":{"selector":"#switch"},"checked":true,"expect":{"kind":"data","path":"switched","equals":true}},
+    {"op":"switch","target":{"selector":"#switch"},"checked":false,"expect":{"kind":"data","path":"switched","equals":false}},
+    {"op":"slider","label":"读回原生滑块控件值","target":{"selector":"#slider"},"value":40},
+    {"op":"check","target":{"selector":"#checkbox"},"via":{"selector":"#checkbox-label"},"checked":true,"expect":{"kind":"data","path":"selected","equals":["test"]}},
+    {"op":"check","target":{"selector":"#checkbox-second"},"via":{"selector":"#checkbox-second-label"},"checked":true,"expect":{"kind":"data","path":"selected","equals":["second","test"]}},
+    {"op":"check","target":{"selector":"#checkbox"},"via":{"selector":"#checkbox-label"},"checked":false,"expect":{"kind":"data","path":"selected","equals":["second"]}},
+    {"op":"check","target":{"selector":"#radio-second"},"via":{"selector":"#radio-second-label"},"checked":true,"expect":{"kind":"data","path":"radio","equals":"second"}},
+    {"op":"screenshot","name":"controls-form.png"}
+  ]
+}

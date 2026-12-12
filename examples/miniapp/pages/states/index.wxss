@@ -1,0 +1,4 @@
+.panel { padding: 32rpx; }
+.filters { display: flex; margin-bottom: 30rpx; }
+.item { padding: 20rpx 0; border-bottom: 1px solid #eee; }
+#retry { margin-top: 24rpx; }

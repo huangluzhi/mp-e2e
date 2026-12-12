@@ -1,0 +1,19 @@
+<view class="page">
+  <text class="title">表单示例</text>
+  <text class="description">示例记录保存在当前页面内存中。</text>
+  <button id="open-form" wx:if="{{!formOpen}}" type="primary" bindtap="openForm">填写表单</button>
+  <view wx:if="{{formOpen}}" class="card">
+    <text class="label">内容</text>
+    <input id="message" placeholder="输入示例内容" value="{{message}}" bindinput="onInput" />
+    <text wx:if="{{error}}" id="form-error">{{error}}</text>
+    <button id="submit" type="primary" bindtap="submit">提交</button>
+  </view>
+  <view class="card">
+    <view class="record-heading">
+      <text class="label">示例记录（{{records.length}}）</text>
+      <button id="clear" wx:if="{{records.length}}" size="mini" bindtap="clearRecords">清空</button>
+    </view>
+    <text wx:if="{{!records.length}}" class="description">暂无记录</text>
+    <text wx:for="{{records}}" wx:key="id" class="record" id="record-{{item.id}}">{{item.message}}</text>
+  </view>
+</view>

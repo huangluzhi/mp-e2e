@@ -1,0 +1,50 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Check installed CLI without DevTools
+        shell: pwsh
+        run: |
+          $archive = npm pack --silent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $scratch = Join-Path $env:RUNNER_TEMP mp-e2e-check
+          New-Item -ItemType Directory -Path $scratch | Out-Null
+          & "$env:SystemRoot\System32\tar.exe" -xf $archive -C $scratch
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location (Join-Path $scratch package)
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:npm_config_prefix = Join-Path $scratch bin
+          npm link --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $cli = Join-Path $env:npm_config_prefix mp-e2e.cmd
+          $output = & $cli validate examples/form.json --config examples/before-submit.config.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $result = $output | ConvertFrom-Json
+          if ($result.status -ne 'validated' -or $result.plan.throughStep -ne 7 -or $result.plan.selected -ne 6) {
+            throw 'Unexpected execution range'
+          }

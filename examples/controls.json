@@ -1,0 +1,22 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "常用控件与延迟元素",
+  "steps": [
+    {"op":"navigate","url":"/pages/controls/index","expect":{"kind":"text","target":{"selector":"#controls-title"},"equals":"自动化控件示例"},"timeoutMs":20000},
+    {"op":"query","target":{"selector":"button","scope":["#enabled-host"],"text":"同名按钮"},"attributes":["disabled"]},
+    {"op":"query","target":{"selector":".result-row"},"offset":60,"limit":3},
+    {"op":"assert","expect":{"kind":"count","target":{"selector":".result-row"},"equals":65}},
+    {"op":"tap","target":{"selector":"button","scope":["#enabled-host"],"text":"同名按钮"},"expect":{"kind":"data","path":"count","equals":1}},
+    {"op":"assert","expect":{"kind":"count","target":{"selector":"button","scope":["#disabled-host"],"text":"同名按钮"},"equals":1}},
+    {"op":"assert","expect":{"kind":"attribute","target":{"selector":"button","scope":["#disabled-host"]},"name":"disabled","equals":"true"}},
+    {"op":"assert","expect":{"kind":"data","path":"disabledCount","equals":0}},
+    {"op":"input","target":{"selector":"#field"},"value":"本地测试"},
+    {"op":"assert","expect":{"kind":"data","path":"input","equals":"本地测试"}},
+    {"op":"input","target":{"selector":"#field"},"value":""},
+    {"op":"assert","expect":{"kind":"data","path":"input","equals":""}},
+    {"op":"tap","target":{"selector":"#schedule"},"expect":{"kind":"data","path":"scheduled","equals":true}},
+    {"op":"tap","target":{"selector":"button","scope":["#delayed-host"],"text":"延迟按钮"},"expect":{"kind":"data","path":"count","equals":2}},
+    {"op":"screenshot","name":"controls.png"}
+  ]
+}

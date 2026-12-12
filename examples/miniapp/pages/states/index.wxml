@@ -1,0 +1,15 @@
+<view class="panel">
+  <view class="filters">
+    <button id="slow" size="mini" data-scenario="slow" bindtap="load">延迟加载</button>
+    <button id="empty" size="mini" data-scenario="empty" bindtap="load">空列表</button>
+    <button id="error" size="mini" data-scenario="error" bindtap="load">加载失败</button>
+  </view>
+  <button id="request" bindtap="requestList">从测试接口加载</button>
+  <view wx:if="{{status === 'loading'}}" id="loading">加载中</view>
+  <view wx:if="{{status === 'empty'}}" id="empty-tip">暂无内容</view>
+  <view wx:if="{{status === 'error'}}">
+    <text id="error-tip">加载失败，请重试</text>
+    <button id="retry" type="primary" data-scenario="recover" bindtap="load">重试</button>
+  </view>
+  <view class="item" id="row-{{index + 1}}" wx:for="{{items}}" wx:key="*this">{{item}}</view>
+</view>

@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/detail/index",
+    "pages/controls/index",
+    "pages/states/index",
+    "pages/form/index"
+  ],
+  "tabBar": {
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/states/index", "text": "异步列表" }
+    ]
+  },
+  "window": { "navigationBarTitleText": "mp-e2e 示例" }
+}

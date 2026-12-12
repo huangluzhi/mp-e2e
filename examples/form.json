@@ -1,0 +1,26 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "表单提交、回读与清理",
+  "steps": [
+    { "op": "navigate", "label": "打开表单示例", "url": "/pages/form/index" },
+    { "op": "assert", "label": "确认没有示例记录", "expect": { "kind": "count", "target": { "selector": ".record" }, "equals": 0 } },
+    { "op": "tap", "label": "展开表单", "target": { "selector": "#open-form" }, "expect": { "kind": "visible", "target": { "selector": "#message" }, "equals": true } },
+    { "op": "tap", "label": "检查空值提示", "target": { "selector": "#submit" }, "expect": { "kind": "text", "target": { "selector": "#form-error" }, "equals": "请填写内容" } },
+    { "op": "input", "label": "填写示例内容", "target": { "selector": "#message" }, "value": "本地验收示例" },
+    { "op": "assert", "label": "读回待提交内容", "expect": { "kind": "data", "path": "message", "equals": "本地验收示例" } },
+    { "op": "screenshot", "label": "填写后的表单", "name": "form-filled.png" },
+    { "op": "tap", "label": "提交表单", "target": { "selector": "#submit" }, "expect": {
+      "kind": "all",
+      "conditions": [
+        { "kind": "data", "path": "records", "equals": [{ "id": 1, "message": "本地验收示例" }] },
+        { "kind": "count", "target": { "selector": ".record" }, "equals": 1 },
+        { "kind": "exists", "target": { "selector": "#message" }, "equals": false }
+      ]
+    } },
+    { "op": "assert", "label": "核对页面展示的记录正文", "expect": { "kind": "text", "target": { "selector": "#record-1" }, "equals": "本地验收示例" } },
+    { "op": "screenshot", "label": "提交后仅一条记录", "name": "form-submitted.png" },
+    { "op": "tap", "label": "清理记录", "target": { "selector": "#clear" }, "expect": { "kind": "data", "path": "records", "equals": [] } },
+    { "op": "assert", "label": "核对清理后记录数为零", "expect": { "kind": "count", "target": { "selector": ".record" }, "equals": 0 } }
+  ]
+}

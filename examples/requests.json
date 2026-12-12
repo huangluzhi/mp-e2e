@@ -1,0 +1,20 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "请求延迟、空列表、服务错误与恢复",
+  "steps": [
+    { "op": "navigate", "url": "/pages/states/index" },
+    { "op": "mock-request", "url": "http://127.0.0.1:1/list", "delayMs": 1200, "data": { "items": ["迟到的结果"] } },
+    { "op": "tap", "target": { "selector": "#request" }, "expect": { "kind": "data", "path": "status", "equals": "loading" } },
+    { "op": "assert", "expect": { "kind": "data", "path": "status", "equals": "ready" } },
+    { "op": "query", "target": { "selector": ".item" } },
+    { "op": "assert", "expect": { "kind": "text", "target": { "selector": ".item" }, "equals": "迟到的结果" } },
+    { "op": "mock-request", "url": "http://127.0.0.1:1/list", "data": { "items": [] } },
+    { "op": "tap", "target": { "selector": "#request" }, "expect": { "kind": "text", "target": { "selector": "#empty-tip" }, "equals": "暂无内容" } },
+    { "op": "mock-request", "url": "http://127.0.0.1:1/list", "statusCode": 503, "data": { "message": "测试服务暂时不可用" } },
+    { "op": "tap", "target": { "selector": "#request" }, "expect": { "kind": "data", "path": "status", "equals": "error" } },
+    { "op": "mock-request", "url": "http://127.0.0.1:1/list", "data": { "items": ["服务恢复"] } },
+    { "op": "tap", "target": { "selector": "#request" }, "expect": { "kind": "text", "target": { "selector": ".item" }, "equals": "服务恢复" } },
+    { "op": "navigate", "mode": "switchTab", "url": "/pages/home/index" }
+  ]
+}

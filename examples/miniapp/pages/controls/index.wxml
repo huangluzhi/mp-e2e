@@ -1,0 +1,31 @@
+<view class="controls">
+  <text id="controls-title">自动化控件示例</text>
+  <fixture-button id="enabled-host" bind:press="onPress">同名按钮</fixture-button>
+  <fixture-button id="disabled-host" disabled bind:press="onDisabledPress">同名按钮</fixture-button>
+  <input id="field" value="{{input}}" bindinput="onInput" placeholder="输入测试文本" />
+  <checkbox-group bindchange="onCheck">
+    <label id="checkbox-label"><checkbox id="checkbox" value="test" checked="{{check}}" />多选项</label>
+    <label id="checkbox-second-label"><checkbox id="checkbox-second" value="second" checked="{{checkSecond}}" />另一多选项</label>
+  </checkbox-group>
+  <radio-group bindchange="onRadio">
+    <label><radio id="radio-first" value="first" checked="{{radio === 'first'}}" />第一项</label>
+    <label id="radio-second-label"><radio id="radio-second" value="second" checked="{{radio === 'second'}}" />第二项</label>
+  </radio-group>
+  <switch id="switch" checked="{{switched}}" bindchange="onSwitch" />
+  <slider id="slider" value="{{slider}}" bindchange="onSlide" min="0" max="100" />
+  <picker id="picker" range="{{options}}" value="{{picker}}" bindchange="onPicker"><view>{{options[picker]}}</view></picker>
+  <button id="schedule" bindtap="schedule">加载项目</button>
+  <fixture-button wx:if="{{delayed}}" id="delayed-host" bind:press="onPress">延迟按钮</fixture-button>
+  <scroll-view id="container" class="scroll" scroll-x scroll-y bindscroll="onScroll">
+    <view class="scroll-inner"><text id="scroll-marker">滚动目标</text></view>
+  </scroll-view>
+  <swiper id="swiper" current="{{swipeIndex}}" bindchange="onSwipe">
+    <swiper-item><view>第一张</view></swiper-item>
+    <swiper-item><view>第二张</view></swiper-item>
+  </swiper>
+  <view id="touch" class="touch" bindlongpress="onLongPress" bindtouchend="onGestureEnd">手势区域</view>
+  <button id="modal" bindtap="openModal">打开原生弹窗</button>
+  <scroll-view class="rows" scroll-y>
+    <text wx:for="{{rows}}" wx:key="*this" id="row-{{item}}" class="result-row">第 {{item}} 项</text>
+  </scroll-view>
+</view>

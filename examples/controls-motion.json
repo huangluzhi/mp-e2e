@@ -1,0 +1,15 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "横纵容器滚动、轮播与触摸",
+  "steps": [
+    {"op":"navigate","url":"/pages/controls/index","expect":{"kind":"text","target":{"selector":"#controls-title"},"equals":"自动化控件示例"},"timeoutMs":20000},
+    {"op":"scroll","target":{"selector":"#container"},"left":70,"top":85,"mode":"position"},
+    {"op":"assert","expect":{"kind":"all","conditions":[{"kind":"data","path":"scrollLeft","equals":70},{"kind":"data","path":"scrollTop","equals":85}]}},
+    {"op":"swiper","target":{"selector":"#swiper"},"index":1,"expect":{"kind":"data","path":"swipeIndex","equals":1}},
+    {"op":"longpress","target":{"selector":"#touch"},"expect":{"kind":"data","path":"longPresses","equals":1}},
+    {"op":"swipe","target":{"selector":"#touch"},"from":{"x":70,"y":40},"to":{"x":115,"y":65},"expect":{"kind":"data","path":"touches","equals":2}},
+    {"op":"drag","target":{"selector":"#touch"},"from":{"x":115,"y":65},"to":{"x":70,"y":40},"expect":{"kind":"data","path":"touches","equals":3}},
+    {"op":"screenshot","name":"controls-motion.png"}
+  ]
+}

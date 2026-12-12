@@ -1,0 +1,29 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "异步列表、空状态、失败恢复与 TabBar",
+  "steps": [
+    { "op": "navigate", "url": "/pages/home/index", "timeoutMs": 20000 },
+    { "op": "navigate", "mode": "switchTab", "url": "/pages/states/index", "expect": { "kind": "data", "path": "status", "equals": "idle" }, "timeoutMs": 20000 },
+    { "op": "tap", "target": { "selector": "#slow" }, "expect": { "kind": "exists", "target": { "selector": "#loading" }, "equals": true } },
+    { "op": "assert", "expect": { "kind": "all", "conditions": [
+      { "kind": "exists", "target": { "selector": "#loading" }, "equals": false },
+      { "kind": "count", "target": { "selector": ".item" }, "equals": 65 }
+    ] } },
+    { "op": "query", "target": { "selector": ".item" }, "offset": 60, "limit": 5 },
+    { "op": "assert", "expect": { "kind": "text", "target": { "selector": "#row-61" }, "equals": "列表项 61" } },
+    { "op": "tap", "target": { "selector": "#empty" }, "expect": { "kind": "text", "target": { "selector": "#empty-tip" }, "equals": "暂无内容" } },
+    { "op": "assert", "expect": { "kind": "count", "target": { "selector": ".item" }, "equals": 0 } },
+    { "op": "tap", "target": { "selector": "#error" }, "expect": { "kind": "text", "target": { "selector": "#error-tip" }, "equals": "加载失败，请重试" } },
+    { "op": "screenshot", "label": "错误态应有重试入口", "name": "error.png" },
+    { "op": "tap", "target": { "selector": "#retry" }, "expect": { "kind": "all", "conditions": [
+      { "kind": "data", "path": "status", "equals": "ready" },
+      { "kind": "count", "target": { "selector": ".item" }, "equals": 65 },
+      { "kind": "exists", "target": { "selector": "#error-tip" }, "equals": false }
+    ] } },
+    { "op": "screenshot", "label": "重试后列表恢复", "name": "recovered.png" },
+    { "op": "navigate", "mode": "switchTab", "url": "/pages/home/index", "timeoutMs": 20000 },
+    { "op": "navigate", "mode": "switchTab", "url": "/pages/states/index", "expect": { "kind": "data", "path": "status", "equals": "idle" }, "timeoutMs": 20000 },
+    { "op": "navigate", "mode": "switchTab", "url": "/pages/home/index", "timeoutMs": 20000 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../suite.schema.json",
+  "version": 1,
+  "name": "兼容性探针：原生弹窗确认与取消",
+  "steps": [
+    {"op":"navigate","url":"/pages/controls/index","expect":{"kind":"text","target":{"selector":"#controls-title"},"equals":"自动化控件示例"},"timeoutMs":20000},
+    {"op":"tap","target":{"selector":"#modal"},"expect":{"kind":"data","path":"modal","equals":"open"}},
+    {"op":"native","action":"confirmModal","expect":{"kind":"data","path":"modal","equals":"confirmed"}},
+    {"op":"tap","target":{"selector":"#modal"},"expect":{"kind":"data","path":"modal","equals":"open"}},
+    {"op":"native","action":"cancelModal","expect":{"kind":"data","path":"modal","equals":"cancelled"}}
+  ]
+}
